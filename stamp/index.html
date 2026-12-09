@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スタンプ工房</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#18261d;--sub:#5b6d61;--g:#139a4e;--acc:#ff5a3c;--card:#f2f8f3;--line:#d5e6da;--m1:#fff;--m2:#e9f1eb}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:22px max(4vw,14px) 18px}
+h1{margin:0;font-size:clamp(26px,4vw,38px);font-weight:900;line-height:1.1}
+header p{margin:4px 0 0;opacity:.92}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.one{display:flex;gap:10px;flex-wrap:wrap}
+.one input{flex:1 1 280px;font-size:20px;font-weight:800}
+input,select,textarea{font:500 16px "M PLUS Rounded 1c",sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 11px;min-height:44px}
+textarea{width:100%;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.btn{border:0;border-radius:14px;padding:11px 20px;min-height:44px;font:800 16px "M PLUS Rounded 1c",sans-serif;cursor:pointer;background:var(--g);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.btn.acc{background:var(--acc)}.btn.ghost{background:transparent;color:var(--g);border:2px solid var(--g)}.btn:disabled{opacity:.5;cursor:wait}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:12px;font-size:14px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--sub);gap:4px}
+.chk{display:flex;align-items:center;gap:6px;min-height:44px}.chk input{min-height:0;width:20px;height:20px;accent-color:var(--g)}
+.msg{margin:10px 2px 0;font-size:14px;color:var(--sub);min-height:1.6em}.msg.err{color:var(--acc)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+.mat{background-color:var(--m1);background-image:conic-gradient(var(--m2) 25%,transparent 0 50%,var(--m2) 0 75%,transparent 0);background-size:22px 22px}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px}
+.card{border:2px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:370/320;display:grid;place-items:center;position:relative}
+.pic canvas{width:100%;height:100%;display:block}
+.pic .wait{color:var(--sub);font-size:13px;text-align:center;padding:10px}
+.meta{padding:8px;display:grid;gap:6px;background:#fff}
+.meta textarea{min-height:0;padding:6px 8px;font-weight:800}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mini{border:0;background:var(--card);color:var(--g);font:800 13px "M PLUS Rounded 1c";border-radius:10px;padding:6px 10px;cursor:pointer;min-height:34px}
+.no{font:800 12px "M PLUS Rounded 1c";color:var(--sub)}
+.specials{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.sp{border:2px solid var(--line);border-radius:16px;padding:8px;text-align:center;font-size:13px;color:var(--sub)}
+.sell{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.fld .top{display:flex;justify-content:space-between;font-weight:800;font-size:14px}.cnt{color:var(--sub);font-size:12px}.cnt.over{color:var(--acc)}
+.fld input,.fld textarea{width:100%;margin-top:4px}
+details{margin-top:12px;font-size:14px;color:var(--sub)}
+h2{font-size:22px;margin:26px 0 8px}
+</style>
+</head>
+<body>
+<header><h1>スタンプ工房</h1><p>一言入れて「つくる」を押すだけ。AIが企画して絵を描いて、LINEに出せるZIPまで仕上げるで（エーアイラボ）</p></header>
+<main>
+<div class="hero">
+<div class="one"><input id="word" placeholder="一言：例）関西弁のたこ焼き、ねむいペンギン、在宅ワークのねこ"><button class="btn acc" id="go">つくる</button></div>
+<div class="opts">
+<label class="f">枚数<select id="n"><option>8</option><option>16</option><option>24</option><option>32</option><option>40</option></select></label>
+<label class="chk"><input type="checkbox" id="outline" checked>白フチ</label>
+<label class="f">背景を消す強さ<input type="range" id="tol" min="10" max="90" value="40" style="min-height:0;padding:0;width:140px"></label>
+<button class="btn" id="zip" disabled>LINE用ZIPを保存</button>
+</div>
+<div class="bar"><i id="prog"></i></div>
+<p class="msg" id="msg">キーを入れて、一言を入れて「つくる」を押してな。</p>
+<div class="opts"><label class="f" style="flex:1 1 320px">Pollinationsのキー（sk_で始まるもの。このパソコンのChromeにだけ保存）<input id="key" type="password" placeholder="sk_..." autocomplete="off"></label>
+<label class="f">絵のAI<select id="model"></select></label></div>
+<details><summary>企画を自分で貼る（上級者向け）</summary><textarea id="planIn" rows="4" placeholder='{"charaEn":"...","stickers":[{"t":"おはよう","poseEn":"waving"}],"title":"","titleEn":"","desc":"","descEn":""}'></textarea></details>
+</div>
+<div class="specials" id="specials" hidden>
+<div class="sp mat"><canvas id="mainC" width="240" height="240" style="width:120px;height:120px"></canvas>メイン</div>
+<div class="sp mat"><canvas id="tabC" width="96" height="74"></canvas><br>タブ</div>
+</div>
+<div class="sheet" id="sheet"></div>
+<section id="sellBox" hidden>
+<h2>販売用の文章（Claudeが登録するときに使うで）</h2>
+<div class="sell" id="sell"></div>
+<p class="row" style="margin-top:10px"><button class="btn ghost" id="copyAll">販売文をまとめてコピー</button></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const FONT='"M PLUS Rounded 1c",sans-serif';
+const TC=['#ff4f6d','#ff8a1f','#f5a300','#1fb36b','#2e9df7','#7a5cf6','#e8475f'];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const msg=(t,e)=>{$('msg').textContent=t;$('msg').className='msg'+(e?' err':'')};
+const prog=p=>$('prog').style.width=Math.round(p*100)+'%';
+function hx(h){h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))}
+function mix(a,b,t){const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+let KEY='';try{KEY=localStorage.getItem('pkey')||''}catch(e){}
+(async()=>{let list=['flux'];try{const r=await fetch('https://gen.pollinations.ai/image/models');const j=await r.json();list=(Array.isArray(j)?j:(j.data||[])).map(m=>typeof m==='string'?m:(m.name||m.id)).filter(Boolean)}catch(e){}
+ const sel=$('model');sel.innerHTML=list.map(m=>`<option>${String(m).replace(/[<>&"]/g,'')}</option>`).join('');let saved='';try{saved=localStorage.getItem('pmodel')||''}catch(e){}
+ const pref=[saved,...list.filter(m=>/klein/i.test(m)),...list.filter(m=>/^flux$|schnell/i.test(m))].find(m=>m&&list.includes(m));if(pref)sel.value=pref;sel.onchange=()=>{try{localStorage.setItem('pmodel',sel.value)}catch(e){}}})();
+$('key').value=KEY;$('key').oninput=()=>{KEY=$('key').value.trim();try{localStorage.setItem('pkey',KEY)}catch(e){}};
+const SK=()=>/^sk_/.test(KEY);
+let REF_URL='';
+const MODEL=()=>$('model').value||'flux';
+const gap=()=>SK()?300:46000;
+function keyNote(){if(KEY&&!SK())msg('そのキーは使えへん形や（sk_で始まるキーだけ使える）。キーなしで描くで',true)}
+async function countdown(ms,label){const end=Date.now()+ms;while(Date.now()<end){msg(`${label}（無料はAIの決まりで45秒に1枚。あと${Math.ceil((end-Date.now())/1000)}秒）`);await wait(1000)}}
+
+/* ---- 企画（無料のテキストAI） ---- */
+const BACKUP=[['おはよう','waving one hand, cheerful smile, sparkles'],['ありがとう','bowing politely, happy closed eyes'],['りょうかい！','saluting, confident smile'],['ごめんね','apologizing, teary eyes, hands together'],['うれしい！','jumping with joy, arms up, big smile'],['えっ！？','surprised, wide eyes, open mouth'],['おつかれさま','holding a cup of tea, gentle smile'],['おやすみ','sleeping, eyes closed, zzz'],['いいね！','thumbs up, wink'],['よろしく','waving, friendly smile'],['がんばって','cheering with both arms up, determined'],['かなしい…','sad, tears, head down'],['ぷんぷん','angry, puffed cheeks'],['いまどこ？','tilting head, curious'],['まってて！','running, hurry, sweat drop'],['だいすき','hugging a big heart, blushing']];
+async function plan(word,n){
+ const p=`あなたはLINEスタンプの企画担当。お題「${word}」で売れそうなスタンプ${n}個のセットを企画して。JSONだけを返す：{"charaEn":"主役キャラの見た目を画像AI向け英語で30語以内（種類・色・体型・目鼻・服や小物）","stickers":[{"t":"スタンプの文字。日常会話で使える10文字以内、重複なし、絵文字なし、7文字超は自然な所に\\nを1つ","poseEn":"その時の表情と動きを英語タグで"}],"title":"日本語タイトル全角20字以内","titleEn":"英語タイトル40字以内","desc":"日本語説明文 全角80字以内","descEn":"英語説明文160字以内"}。stickersはちょうど${n}個。あいさつ・返事・お礼・謝罪・喜怒哀楽をバランスよく。`;
+ try{
+  const r=await fetch(SK()?'https://gen.pollinations.ai/v1/chat/completions':'https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json',...(SK()?{Authorization:'Bearer '+KEY}:{})},body:JSON.stringify({model:SK()?(window.TEXT_MODEL||'openai'):'openai',messages:[{role:'user',content:p}],response_format:{type:'json_object'}})});
+  const j=await r.json();let txt=j.choices?j.choices[0].message.content:JSON.stringify(j);
+  txt=txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1);const v=JSON.parse(txt);
+  const st=(v.stickers||[]).filter(s=>s&&s.t).slice(0,n);if(st.length<n)throw 0;
+  v.stickers=st.map(s=>({t:String(s.t).replace(/\\n/g,'\n').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').slice(0,24),poseEn:String(s.poseEn||'smiling').replace(/[^\x20-\x7e]/g,'')}));
+  v.charaEn=String(v.charaEn||word).replace(/[^\x20-\x7e]/g,'')||'cute round animal mascot';
+  return v;
+ }catch(e){
+  msg('企画AIが混んでたから、定番の言葉で作るで（文字はあとで直せる）');
+  return{charaEn:word,stickers:Array.from({length:n},(_,i)=>({t:BACKUP[i%BACKUP.length][0],poseEn:BACKUP[i%BACKUP.length][1]})),title:word+'のスタンプ',titleEn:'Cute Daily Stickers',desc:`${word}の毎日使えるスタンプです。`,descEn:'Cute stickers for everyday chats.'};
+ }
+}
+
+/* ---- 絵（無料の画像AI） ---- */
+const STYLE='cute chibi mascot character sticker illustration, kawaii, thick clean dark outline, soft flat colors, full body, centered, single character, isolated on plain pure white background, no background shapes, no circle behind, no frame, no shadow, no text, no letters';
+async function draw(chara,pose,seed){
+ const prompt=`${STYLE}, ${chara}, ${pose}`;
+ const q=encodeURIComponent(prompt);
+ const url=SK()?`https://gen.pollinations.ai/image/${q}?model=${encodeURIComponent(MODEL())}&width=1024&height=1024&seed=${seed}&nologo=true&private=true`+(REF_URL&&window.USE_REF?`&image=${encodeURIComponent(REF_URL)}`:'')
+               :`https://image.pollinations.ai/prompt/${q}?width=768&height=768&seed=${seed}&nologo=true&private=true`;
+ const opt=SK()?{headers:{Authorization:'Bearer '+KEY}}:{};
+ let last='';
+ for(let t=0;t<6;t++){
+  try{const r=await fetch(url,opt);
+   if(r.status===402||r.status===429||r.status>=500){last='混雑('+r.status+')';const ra=+(r.headers.get('Retry-After')||0)*1000;await countdown(Math.max(ra,gap()),'AIに「ちょっと待って」と言われたから待ってるで');continue}
+   if(r.status===401||r.status===403){throw new Error('キーが使えへんかった('+r.status+')')}
+   if(!r.ok)throw new Error('HTTP '+r.status);return await createImageBitmap(await r.blob())}
+  catch(e){last=e.message||String(e);if(/キー/.test(last)||(/fetch/i.test(last)&&location.protocol!=='file:'))throw e;await wait(5000)}
+ }
+ throw new Error(last||'描けへんかった')
+}
+
+/* ---- 背景透過・切り抜き ---- */
+function cutout(bmp,tol){
+ const sc=Math.min(1,1400/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*sc),h=Math.round(bmp.height*sc);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,w,h);
+ const im=x.getImageData(0,0,w,h),d=im.data,cor=[0,w-1,(h-1)*w,h*w-1];
+ let br=0,bg=0,bb=0;for(const i of cor){br+=d[i*4];bg+=d[i*4+1];bb+=d[i*4+2]}br/=4;bg/=4;bb/=4;
+ const t2=tol*tol*3,near=i=>{const r=d[i*4]-br,g=d[i*4+1]-bg,b=d[i*4+2]-bb;return r*r+g*g+b*b<=t2};
+ const mk=new Uint8Array(w*h),q=new Int32Array(w*h);let qh=0,qt=0;const push=i=>{if(!mk[i]&&near(i)){mk[i]=1;q[qt++]=i}};
+ for(let X=0;X<w;X++){push(X);push((h-1)*w+X)}for(let Y=0;Y<h;Y++){push(Y*w);push(Y*w+w-1)}
+ while(qh<qt){const i=q[qh++],X=i%w;if(X>0)push(i-1);if(X<w-1)push(i+1);if(i>=w)push(i-w);if(i<w*h-w)push(i+w)}
+ for(let i=0;i<w*h;i++)if(mk[i])d[i*4+3]=0;
+ for(let Y=1;Y<h-1;Y++)for(let X=1;X<w-1;X++){const i=Y*w+X;if(mk[i])continue;const n=mk[i-1]+mk[i+1]+mk[i-w]+mk[i+w];if(n)d[i*4+3]=Math.round(d[i*4+3]*(1-n*.18))}
+ /* 離れた小さいかたまり（透かし文字など）を消す */
+ {const lab=new Int32Array(w*h).fill(-1),sizes=[];const qq=new Int32Array(w*h);let id=0;
+  for(let i=0;i<w*h;i++){if(lab[i]>=0||d[i*4+3]<=16)continue;let hh=0,tt=0;qq[tt++]=i;lab[i]=id;
+   while(hh<tt){const j=qq[hh++],X=j%w;for(const k of [X>0?j-1:-1,X<w-1?j+1:-1,j>=w?j-w:-1,j<w*h-w?j+w:-1]){if(k>=0&&lab[k]<0&&d[k*4+3]>16){lab[k]=id;qq[tt++]=k}}}
+   sizes.push(tt);id++}
+  const big=Math.max(0,...sizes);for(let i=0;i<w*h;i++){const L=lab[i];if(L>=0&&sizes[L]<big*0.03)d[i*4+3]=0}}
+ x.putImageData(im,0,0);
+ let x0=w,y0=h,x1=-1,y1=-1;for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++)if(d[(Y*w+X)*4+3]>16){if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
+ if(x1<0)return c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o;
+}
+
+/* ---- 仕上げ ---- */
+function place(x,cut,bx,by,bw,bh,ol){
+ ol=ol?Math.max(6,Math.round(Math.min(bw,bh)*.022)):0;
+ const s=Math.min((bw-ol*2)/cut.width,(bh-ol*2)/cut.height),w=cut.width*s,h=cut.height*s,X=bx+(bw-w)/2,Y=by+(bh-h)/2;
+ if(ol){const t=document.createElement('canvas');t.width=Math.ceil(w);t.height=Math.ceil(h);const tx=t.getContext('2d');tx.drawImage(cut,0,0,w,h);tx.globalCompositeOperation='source-in';tx.fillStyle='#fff';tx.fillRect(0,0,t.width,t.height);
+  x.save();x.shadowColor='rgba(30,20,10,.25)';x.shadowBlur=ol*1.4;x.shadowOffsetY=ol*.5;x.drawImage(t,X,Y);x.restore();
+  for(let k=0;k<32;k++){const a=k/32*Math.PI*2;x.drawImage(t,X+Math.cos(a)*ol,Y+Math.sin(a)*ol)}}
+ x.imageSmoothingQuality='high';x.drawImage(cut,X,Y,w,h);
+}
+function text(x,t,cx,ty,th,maxW,color,rot){
+ const ls=t.split('\n'),n=ls.length;let size=Math.min(th/n/1.1,140);
+ x.font=`900 ${size}px ${FONT}`;const w=Math.max(...ls.map(l=>x.measureText(l).width))+size*.36;if(w>maxW)size*=maxW/w;
+ x.save();x.translate(cx,ty+th/2);x.rotate(rot);x.font=`900 ${size}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ const Y=i=>(i-(n-1)/2)*size*1.1;
+ ls.forEach((l,i)=>{x.lineWidth=size*.36;x.strokeStyle='rgba(40,20,10,.22)';x.strokeText(l,5,Y(i)+7)});
+ ls.forEach((l,i)=>{x.lineWidth=size*.34;x.strokeStyle='#fff';x.strokeText(l,0,Y(i))});
+ ls.forEach((l,i)=>{x.lineWidth=size*.075;x.strokeStyle=mix(color,'#000000',.35);x.strokeText(l,0,Y(i));const g=x.createLinearGradient(0,Y(i)-size/2,0,Y(i)+size/2);g.addColorStop(0,mix(color,'#ffffff',.3));g.addColorStop(.5,color);g.addColorStop(1,mix(color,'#000000',.15));x.fillStyle=g;x.fillText(l,0,Y(i))});
+ x.restore();
+}
+function down(src,w,h,dst){let s=src;while(s.width>w*2){const t=document.createElement('canvas');t.width=Math.round(s.width/2);t.height=Math.round(s.height/2);const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(s,0,0,t.width,t.height);s=t}
+ const c=dst||document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(s,0,0,w,h);return c}
+function render(i,dst){
+ const st=S.st[i],cut=CUT[i],W=740,H=640,pad=20,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const t=(st.t||'').trim(),n=t?t.split('\n').length:0,th=n>1?230:n?165:0,pos=i%3===1?'top':'bottom';
+ let top=pad,bot=H-pad;if(n){if(pos==='top')top=pad+th-4;else bot=H-pad-th+4}
+ if(cut)place(x,cut,pad,top,W-pad*2,bot-top,$('outline').checked);
+ if(n)text(x,t,W/2,pos==='top'?pad:H-pad-th,th,W-pad*2,TC[(i*5+3)%7],((i*37)%11-5)/100);
+ return down(c,370,320,dst);
+}
+const firstCut=()=>CUT.find(Boolean);
+function mainImg(dst){const c=document.createElement('canvas');c.width=480;c.height=480;if(firstCut())place(c.getContext('2d'),firstCut(),20,20,440,440,$('outline').checked);return down(c,240,240,dst)}
+function tabImg(dst){const c=document.createElement('canvas');c.width=192;c.height=148;if(firstCut())place(c.getContext('2d'),firstCut(),4,4,184,140,$('outline').checked);return down(c,96,74,dst)}
+
+/* ---- 画面 ---- */
+let S={st:[]},RAW=[],CUT=[],busy=false;
+function card(i){
+ const st=S.st[i];let el=document.getElementById('c'+i);
+ if(!el){el=document.createElement('div');el.className='card';el.id='c'+i;el.innerHTML=`<div class="pic mat"></div><div class="meta"><div class="row"><span class="no">${String(i+1).padStart(2,'0')}</span><button class="mini" data-re="${i}">描き直す</button></div><textarea rows="2" data-t="${i}"></textarea></div>`;$('sheet').append(el);el.querySelector('textarea').value=st.t}
+ const pic=el.querySelector('.pic');pic.innerHTML='';
+ if(CUT[i]){const c=document.createElement('canvas');render(i,c);pic.append(c)}else{const d=document.createElement('div');d.className='wait';d.textContent=st.s==='err'?'描けへんかった。「描き直す」を押してな':'描いてるで…';pic.append(d)}
+}
+function specials(){$('specials').hidden=!firstCut();mainImg($('mainC'));tabImg($('tabC'))}
+$('sheet').addEventListener('input',e=>{const i=e.target.dataset.t;if(i==null)return;S.st[i].t=e.target.value;card(+i)});
+$('sheet').addEventListener('click',async e=>{const i=e.target.dataset.re;if(i==null||busy)return;busy=true;e.target.disabled=true;await drawOne(+i,Math.floor(Math.random()*1e6));busy=false;e.target.disabled=false});
+async function drawOne(i,seed){
+ S.st[i].s='run';CUT[i]=null;card(i);
+ try{RAW[i]=await draw(S.charaEn,S.st[i].poseEn,seed);CUT[i]=cutout(RAW[i],+$('tol').value);S.st[i].s='ok'}
+ catch(e){S.st[i].s='err';if(/fetch/i.test(String(e&&e.message||e))&&location.protocol!=='file:')msg('この画面からはAIにつながらへん。ファイルをダウンロードして、ダブルクリックでChromeで開いてな',true)}
+ card(i);specials();$('zip').disabled=!S.st.length||S.st.some((_,k)=>!CUT[k]);
+}
+$('tol').onchange=()=>{RAW.forEach((b,i)=>{if(b)CUT[i]=cutout(b,+$('tol').value)});S.st.forEach((_,i)=>card(i));specials()};
+$('outline').onchange=()=>{S.st.forEach((_,i)=>card(i));specials()};
+$('go').onclick=async()=>{
+ const word=$('word').value.trim();if(!word){msg('一言を入れてな',true);return}
+ if(busy)return;busy=true;window.__STATE='running';$('go').disabled=true;$('zip').disabled=true;$('sheet').innerHTML='';RAW=[];CUT=[];prog(0);
+ const n=+$('n').value;keyNote();if(!SK())msg(`AIが企画中…（キーなしやと${n}枚で約${Math.ceil(n*46/60)}分かかるで）`);else msg('AIが企画中…');
+ let v=null;try{const pj=$('planIn').value.trim();if(pj){v=JSON.parse(pj);v.stickers=(v.stickers||[]).slice(0,n).map(s=>({t:String(s.t).replace(/\\n/g,'\n'),poseEn:String(s.poseEn||'smiling')}));if(v.stickers.length<n)v=null}}catch(e){v=null}
+ if(!v)v=await plan(word,n);S={word,charaEn:v.charaEn,st:v.stickers,meta:{creator:'エーアイラボ',copyright:'AI LAB',title:v.title||'',titleEn:v.titleEn||'',desc:v.desc||'',descEn:v.descEn||''}};
+ showSell();S.st.forEach((_,i)=>card(i));
+ try{await document.fonts.load(`900 40px "M PLUS Rounded 1c"`,S.st.map(s=>s.t).join(''))}catch(e){}
+ const base=Math.floor(Math.random()*1e5);
+ if(SK()){let done=0;const q=[...Array(n).keys()];const worker=async()=>{while(q.length){const i=q.shift();await drawOne(i,base);done++;prog(done/n);msg(`絵を描いてるで… ${done} / ${n}`)}};await Promise.all([worker(),worker(),worker()])}
+ else for(let i=0;i<n;i++){
+  if(i)await countdown(gap(),`${i} / ${n} 枚できた`);
+  msg(`絵を描いてるで… ${i+1} / ${n}`);
+  await drawOne(i,base);prog((i+1)/n);
+ }
+ window.__STATE='drawn';
+ for(let i=0;i<n;i++){if(S.st[i].s!=='err')continue;await countdown(gap(),`描けへんかった${i+1}番をやり直す準備中`);msg(`${i+1}番をやり直してるで…`);await drawOne(i,base+7)}
+ const bad=S.st.filter(s=>s.s==='err').length;
+ msg(bad?`${bad}枚描けへんかった。その枚の「描き直す」を押してな。`:'できたで！文字は各カードで直せる。気に入ったら「LINE用ZIPを保存」→ Claudeに添付して「出して」と言うてな。');
+ busy=false;$('go').disabled=false;window.__STATE='done';
+};
+/* 販売文 */
+const F=[['creator','クリエイター名',50],['title','タイトル（日本語）',40],['desc','説明文（日本語）',160],['titleEn','タイトル（英語）',40],['descEn','説明文（英語）',160],['copyright','コピーライト',50]];
+const len2=s=>[...s].reduce((a,c)=>{const k=c.codePointAt(0);return a+(k<=0x7e||(k>=0xff61&&k<=0xff9f)?1:2)},0);
+function showSell(){$('sellBox').hidden=false;$('sell').innerHTML='';for(const[k,l,m]of F){const d=document.createElement('div');d.className='fld';d.innerHTML=`<div class="top"><span>${l}</span><span class="cnt"></span></div>`;const inp=document.createElement(m>60?'textarea':'input');inp.value=S.meta[k]||'';const up=()=>{S.meta[k]=inp.value;const c=d.querySelector('.cnt'),L=len2(inp.value);c.textContent=L+' / '+m;c.className='cnt'+(L>m?' over':'')};inp.oninput=up;d.append(inp);$('sell').append(d);up()}}
+$('copyAll').onclick=async()=>{const t=F.map(([k,l])=>`【${l}】${S.meta[k]||''}`).join('\n');try{await navigator.clipboard.writeText(t);msg('販売文をコピーしたで')}catch(e){msg('コピーでけへんかった',true)}};
+/* 自動化用（Claudeが毎晩使う） */
+window.STAMP={
+ state:()=>({state:window.__STATE||'idle',n:S.st.length,ok:S.st.filter(s=>s.s==='ok').length,err:S.st.map((s,i)=>s.s==='err'?i+1:0).filter(Boolean),hasKey:SK(),texts:S.st.map(s=>s.t)}),
+ meta:()=>S.meta,
+ setPlan:(j)=>{$('planIn').value=typeof j==='string'?j:JSON.stringify(j);return true},
+ redraw:async(no)=>{await drawOne(no-1,Math.floor(Math.random()*1e6));return S.st[no-1].s},
+ setText:(no,t)=>{S.st[no-1].t=t;card(no-1);return true},
+ zip:async()=>{const z=new JSZip();z.file('main.png',await blob(mainImg()));z.file('tab.png',await blob(tabImg()));for(let i=0;i<S.st.length;i++)z.file(String(i+1).padStart(2,'0')+'.png',await blob(render(i)));const b=await z.generateAsync({type:'base64'});window.__ZIP=b;return b.length},
+ chunk:(i,size)=>window.__ZIP.slice(i*size,(i+1)*size)
+};
+/* ZIP */
+const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+$('zip').onclick=async()=>{
+ if(typeof JSZip==='undefined'){msg('ZIPの部品が読めへんかった。ネットにつながってるか確認してな',true);return}
+ const z=new JSZip();z.file('main.png',await blob(mainImg()));z.file('tab.png',await blob(tabImg()));
+ for(let i=0;i<S.st.length;i++)z.file(String(i+1).padStart(2,'0')+'.png',await blob(render(i)));
+ const sales=F.map(([k,l])=>`【${l}】${S.meta[k]||''}`).join('\n');
+ const data=await z.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=`line_${(S.word||'stamp').replace(/[\\/:*?"<>|\s]/g,'')}.zip`;a.click();
+ const b2=new Blob([sales],{type:'text/plain'});const a2=document.createElement('a');a2.href=URL.createObjectURL(b2);a2.download=`販売文_${(S.word||'stamp').replace(/[\\/:*?"<>|\s]/g,'')}.txt`;setTimeout(()=>a2.click(),400);
+ msg('ZIPと販売文を保存したで。2つともClaudeに添付して「出して」と言うてな。');
+};
+}
+</script>
+</body>
+</html>
