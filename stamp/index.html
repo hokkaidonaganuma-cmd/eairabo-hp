@@ -88,8 +88,8 @@ function hx(h){h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),1
 function mix(a,b,t){const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 let KEY='';try{KEY=localStorage.getItem('pkey')||''}catch(e){}
 (async()=>{let list=['flux'];try{const r=await fetch('https://gen.pollinations.ai/image/models');const j=await r.json();list=(Array.isArray(j)?j:(j.data||[])).map(m=>typeof m==='string'?m:(m.name||m.id)).filter(Boolean)}catch(e){}
- const sel=$('model');sel.innerHTML=list.map(m=>`<option>${String(m).replace(/[<>&"]/g,'')}</option>`).join('');let saved='';try{saved=localStorage.getItem('pmodel')||''}catch(e){}
- const pref=[saved,...list.filter(m=>/klein/i.test(m)),...list.filter(m=>/^flux$|schnell/i.test(m))].find(m=>m&&list.includes(m));if(pref)sel.value=pref;sel.onchange=()=>{try{localStorage.setItem('pmodel',sel.value)}catch(e){}}})();
+ const sel=$('model');sel.innerHTML=list.map(m=>`<option>${String(m).replace(/[<>&"]/g,'')}</option>`).join('');let saved='';try{saved=localStorage.getItem('pmodel')||'';if(/flux-3-image-klein/.test(saved))saved=''}catch(e){}
+ const pref=[saved,'black-forest-labs/flux.2-klein-4b','black-forest-labs/flux.1-schnell','flux'].find(m=>m&&list.includes(m));if(pref)sel.value=pref;sel.onchange=()=>{try{localStorage.setItem('pmodel',sel.value)}catch(e){}}})();
 $('key').value=KEY;$('key').oninput=()=>{KEY=$('key').value.trim();try{localStorage.setItem('pkey',KEY)}catch(e){}};
 const SK=()=>/^sk_/.test(KEY);
 let REF_URL='';
@@ -127,6 +127,7 @@ async function draw(chara,pose,seed){
  let last='';
  for(let t=0;t<6;t++){
   try{const r=await fetch(url,opt);
+   if(r.status===402&&SK()){let m='';try{const j=await r.clone().json();m=j.error&&j.error.code||''}catch(e){}if(m==='INSUFFICIENT_BALANCE')throw new Error('Pollenの残高が足りへん（このAIは有料分だけで動く）。絵のAIを「flux.2-klein-4b」にするか、Pollenを足してな')}
    if(r.status===402||r.status===429||r.status>=500){last='混雑('+r.status+')';const ra=+(r.headers.get('Retry-After')||0)*1000;await countdown(Math.max(ra,gap()),'AIに「ちょっと待って」と言われたから待ってるで');continue}
    if(r.status===401||r.status===403){throw new Error('キーが使えへんかった('+r.status+')')}
    if(!r.ok)throw new Error('HTTP '+r.status);return await createImageBitmap(await r.blob())}
